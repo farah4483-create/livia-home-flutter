@@ -1,10 +1,11 @@
 
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/auth_provider.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
 import 'signup_page.dart';
@@ -32,11 +33,11 @@ class _LoginPageState extends State<LoginPage> {
   static const Color beige = Color(0xFFF7F3EC);
   static const Color dark = Color(0xFF3D3935);
 
-  static Future<void>? googleInitialization;
+  bool get isLoading =>
+      context.read<AuthProvider>().isLoading;
 
-  bool isLoading = false;
-
-  bool get isArabic => context.locale.languageCode == 'ar';
+  bool get isArabic =>
+      context.locale.languageCode == 'ar';
 
   @override
   void dispose() {
@@ -99,12 +100,10 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    setState(() => isLoading = true);
-
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: email,
-        password: password,
+      await context.read<AuthProvider>().loginWithEmail(
+        email,
+        password,
       );
 
       openHome();
@@ -141,45 +140,14 @@ class _LoginPageState extends State<LoginPage> {
       showMessage(message);
     } catch (e) {
       showMessage(e.toString());
-    } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
     }
   }
 
   Future<void> loginWithGoogle() async {
     if (isLoading) return;
 
-    setState(() => isLoading = true);
-
     try {
-      if (kIsWeb) {
-        final provider = GoogleAuthProvider();
-
-        await FirebaseAuth.instance.signInWithPopup(
-          provider,
-        );
-      } else {
-        final googleSignIn = GoogleSignIn.instance;
-
-        googleInitialization ??= googleSignIn.initialize();
-
-        await googleInitialization;
-
-        final GoogleSignInAccount googleUser =
-        await googleSignIn.authenticate();
-
-        final googleAuth = googleUser.authentication;
-
-        final credential = GoogleAuthProvider.credential(
-          idToken: googleAuth.idToken,
-        );
-
-        await FirebaseAuth.instance.signInWithCredential(
-          credential,
-        );
-      }
+      await context.read<AuthProvider>().loginWithGoogle();
 
       openHome();
     } on GoogleSignInException catch (e) {
@@ -190,15 +158,14 @@ class _LoginPageState extends State<LoginPage> {
       showMessage(e.message ?? 'Google login failed');
     } catch (e) {
       showMessage(e.toString());
-    } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoading =
+        context.watch<AuthProvider>().isLoading;
+
     final isDarkTheme =
         Theme.of(context).brightness == Brightness.dark;
 
@@ -236,6 +203,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ],
                   ),
+
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: Image.asset(
@@ -332,6 +300,7 @@ class _LoginPageState extends State<LoginPage> {
               Row(
                 children: [
                   const Expanded(child: Divider()),
+
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 15,
@@ -341,6 +310,7 @@ class _LoginPageState extends State<LoginPage> {
                       style: const TextStyle(color: olive),
                     ),
                   ),
+
                   const Expanded(child: Divider()),
                 ],
               ),
@@ -351,18 +321,24 @@ class _LoginPageState extends State<LoginPage> {
                 width: double.infinity,
                 height: 55,
                 child: OutlinedButton(
-                  onPressed: isLoading ? null : loginWithGoogle,
+                  onPressed:
+                  isLoading ? null : loginWithGoogle,
+
                   style: OutlinedButton.styleFrom(
                     backgroundColor: isDarkTheme
                         ? const Color(0xFF2C302A)
                         : Colors.white,
+
                     foregroundColor:
                     isDarkTheme ? Colors.white : dark,
+
                     side: const BorderSide(color: olive),
+
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
+
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -374,12 +350,15 @@ class _LoginPageState extends State<LoginPage> {
                           color: Color(0xFF4285F4),
                         ),
                       ),
+
                       const SizedBox(width: 12),
+
                       Flexible(
                         child: Text(
                           isArabic
                               ? 'المتابعة باستخدام Google'
                               : 'Continue with Google',
+
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -406,8 +385,11 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
+
                   TextButton(
-                    onPressed: isLoading ? null : openSignUp,
+                    onPressed:
+                    isLoading ? null : openSignUp,
+
                     child: Text(
                       'signup'.tr(),
                       style: const TextStyle(
@@ -425,6 +407,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Text(
                   'ELEVATE YOUR EVERYDAY',
                   textAlign: TextAlign.center,
+
                   style: TextStyle(
                     fontSize: 10,
                     letterSpacing: 2,

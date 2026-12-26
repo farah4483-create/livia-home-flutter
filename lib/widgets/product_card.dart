@@ -22,24 +22,14 @@ class ProductCard extends StatelessWidget {
     final isDark =
         Theme.of(context).brightness == Brightness.dark;
 
-    return Card(
-      elevation: 0,
-      margin: EdgeInsets.zero,
+    return Material(
       color: isDark
           ? const Color(0xFF30342E)
           : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: isDark
-              ? Colors.white12
-              : const Color(0xFFEAE5DC),
-        ),
-      ),
+      borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -50,14 +40,29 @@ class ProductCard extends StatelessWidget {
                 color: isDark
                     ? const Color(0xFF3B4038)
                     : const Color(0xFFF3F0EA),
-                child: Image.asset(
+                child: Image.network(
                   image,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
+                  loadingBuilder:
+                      (context, child, loadingProgress) {
+                    if (loadingProgress == null) {
+                      return child;
+                    }
+
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: olive,
+                        strokeWidth: 2,
+                      ),
+                    );
+                  },
                   errorBuilder: (context, error, stackTrace) {
-                    return const Icon(
-                      Icons.home_outlined,
-                      size: 55,
-                      color: olive,
+                    return const Center(
+                      child: Icon(
+                        Icons.home_outlined,
+                        size: 55,
+                        color: olive,
+                      ),
                     );
                   },
                 ),
@@ -84,7 +89,7 @@ class ProductCard extends StatelessWidget {
                     ),
 
                     Text(
-                      '$price LYD',
+                      '$price USD',
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
