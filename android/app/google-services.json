@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "796155744089",
+    "project_id": "livia-home-flutter",
+    "storage_bucket": "livia-home-flutter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:796155744089:android:6e8e6c77d4c279c14d8648",
+        "android_client_info": {
+          "package_name": "com.example.midterm_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "796155744089-2u880hdguqlqi8m7v0ur8lv9spo98jg1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.midterm_app",
+            "certificate_hash": "af6a67059c15c5db7ff469a6458dc0338d0d0e3b"
+          }
+        },
+        {
+          "client_id": "796155744089-j5640a2f6j3b20eb3pccaegn56ae32bl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYWo2sbR0iQe9ZPAn4PEAz-lFZXc9BrUk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "796155744089-j5640a2f6j3b20eb3pccaegn56ae32bl.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

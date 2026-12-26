@@ -1,6 +1,9 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
@@ -29,6 +32,12 @@ class _LoginPageState extends State<LoginPage> {
   static const Color beige = Color(0xFFF7F3EC);
   static const Color dark = Color(0xFF3D3935);
 
+  static Future<void>? googleInitialization;
+
+  bool isLoading = false;
+
+  bool get isArabic => context.locale.languageCode == 'ar';
+
   @override
   void dispose() {
     emailController.dispose();
@@ -36,7 +45,20 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: olive,
+      ),
+    );
+  }
+
   void openHome() {
+    if (!mounted) return;
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -49,6 +71,8 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void openSignUp() {
+    if (isLoading) return;
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -58,6 +82,119 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     );
+  }
+
+  Future<void> loginWithEmail() async {
+    if (isLoading) return;
+
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      showMessage(
+        isArabic
+            ? 'الرجاء إدخال البريد الإلكتروني وكلمة المرور'
+            : 'Please enter your email and password',
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      openHome();
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      String message;
+
+      switch (e.code) {
+        case 'invalid-email':
+          message = isArabic
+              ? 'البريد الإلكتروني غير صحيح'
+              : 'Invalid email address';
+          break;
+
+        case 'user-not-found':
+        case 'wrong-password':
+        case 'invalid-credential':
+          message = isArabic
+              ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
+              : 'Incorrect email or password';
+          break;
+
+        case 'network-request-failed':
+          message = isArabic
+              ? 'تحققي من الاتصال بالإنترنت'
+              : 'Check your internet connection';
+          break;
+
+        default:
+          message = e.message ?? 'Login failed';
+      }
+
+      showMessage(message);
+    } catch (e) {
+      showMessage(e.toString());
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
+
+  Future<void> loginWithGoogle() async {
+    if (isLoading) return;
+
+    setState(() => isLoading = true);
+
+    try {
+      if (kIsWeb) {
+        final provider = GoogleAuthProvider();
+
+        await FirebaseAuth.instance.signInWithPopup(
+          provider,
+        );
+      } else {
+        final googleSignIn = GoogleSignIn.instance;
+
+        googleInitialization ??= googleSignIn.initialize();
+
+        await googleInitialization;
+
+        final GoogleSignInAccount googleUser =
+        await googleSignIn.authenticate();
+
+        final googleAuth = googleUser.authentication;
+
+        final credential = GoogleAuthProvider.credential(
+          idToken: googleAuth.idToken,
+        );
+
+        await FirebaseAuth.instance.signInWithCredential(
+          credential,
+        );
+      }
+
+      openHome();
+    } on GoogleSignInException catch (e) {
+      if (e.code != GoogleSignInExceptionCode.canceled) {
+        showMessage(e.toString());
+      }
+    } on FirebaseAuthException catch (e) {
+      showMessage(e.message ?? 'Google login failed');
+    } catch (e) {
+      showMessage(e.toString());
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
   }
 
   @override
@@ -75,12 +212,12 @@ class _LoginPageState extends State<LoginPage> {
             horizontal: 28,
             vertical: 30,
           ),
+
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 35),
 
-              // LIVIA HOME LOGO
               Center(
                 child: Container(
                   width: 110,
@@ -127,9 +264,7 @@ class _LoginPageState extends State<LoginPage> {
                     fontSize: 25,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 4,
-                    color: isDarkTheme
-                        ? Colors.white
-                        : dark,
+                    color: isDarkTheme ? Colors.white : dark,
                   ),
                 ),
               ),
@@ -141,9 +276,7 @@ class _LoginPageState extends State<LoginPage> {
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
-                  color: isDarkTheme
-                      ? Colors.white
-                      : dark,
+                  color: isDarkTheme ? Colors.white : dark,
                 ),
               ),
 
@@ -181,10 +314,81 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 35),
 
-              AppButton(
-                text: 'login'.tr(),
-                icon: Icons.arrow_forward_rounded,
-                onPressed: openHome,
+              if (isLoading)
+                const Center(
+                  child: CircularProgressIndicator(
+                    color: olive,
+                  ),
+                )
+              else
+                AppButton(
+                  text: 'login'.tr(),
+                  icon: Icons.arrow_forward_rounded,
+                  onPressed: loginWithEmail,
+                ),
+
+              const SizedBox(height: 25),
+
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                    ),
+                    child: Text(
+                      isArabic ? 'أو' : 'OR',
+                      style: const TextStyle(color: olive),
+                    ),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+
+              const SizedBox(height: 20),
+
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: OutlinedButton(
+                  onPressed: isLoading ? null : loginWithGoogle,
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: isDarkTheme
+                        ? const Color(0xFF2C302A)
+                        : Colors.white,
+                    foregroundColor:
+                    isDarkTheme ? Colors.white : dark,
+                    side: const BorderSide(color: olive),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'G',
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF4285F4),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: Text(
+                          isArabic
+                              ? 'المتابعة باستخدام Google'
+                              : 'Continue with Google',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
 
               const SizedBox(height: 30),
@@ -202,9 +406,8 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
-
                   TextButton(
-                    onPressed: openSignUp,
+                    onPressed: isLoading ? null : openSignUp,
                     child: Text(
                       'signup'.tr(),
                       style: const TextStyle(
@@ -238,4 +441,3 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
-

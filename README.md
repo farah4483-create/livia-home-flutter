@@ -1,17 +1,88 @@
-# midterm_app
+\# LIVIA HOME
 
-A new Flutter project.
 
-## Getting Started
 
-This project is a starting point for a Flutter application.
+\## Project Overview
 
-A few resources to get you started if this is your first Flutter project:
+LIVIA HOME is a mobile shopping application for home
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+accessories, kitchenware, decorations, and textiles.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+
+
+\## Features
+
+\- Splash Screen
+
+\- Onboarding Screens
+
+\- User Registration
+
+\- Email and Password Authentication
+
+\- Google Sign-In
+
+\- Firebase Authentication
+
+\- Product Catalog
+
+\- Product Search and Category Filtering
+
+\- Product Details
+
+\- Arabic and English Language Support
+
+\- Light and Dark Mode
+
+\- Logout
+
+
+
+\## Technologies Used
+
+\- Flutter
+
+\- Dart
+
+\- Firebase Authentication
+
+\- Google Sign-In
+
+\- Easy Localization
+
+\- Android Studio
+
+
+
+\## How to Run
+
+1\. Install Flutter SDK.
+
+2\. Clone the repository.
+
+3\. Run flutter pub get.
+
+4\. Connect an Android device or emulator.
+
+5\. Run flutter run.
+
+
+
+\## Developer
+
+Farah Aref
+
+Student ID: 4483
+
+
+
+\## Course
+
+Mobile Application Development
+
+
+
+\## Version
+
+1.0.0
+
